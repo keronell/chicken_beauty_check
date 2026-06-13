@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐔 Chicken Beauty Judge</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════════════════ -->
+  <header>
+    <div class="header-inner">
+      <div class="header-chicken">🐔</div>
+      <div class="header-text">
+        <h1>Chicken Beauty Judge</h1>
+        <p class="header-sub">
+          A scientifically honest recreation of
+          <em>Ghirlanda, Jansson &amp; Enquist (2002)</em>
+        </p>
+        <p class="header-citation">
+          "Chickens prefer beautiful humans" —
+          <em>Proceedings of the Royal Society B</em>
+          &nbsp;|&nbsp;
+          🏆 <a href="https://improbable.com/ig/winners/" target="_blank" rel="noopener">Ig Nobel Prize in Biology, 2003</a>
+        </p>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════════════════════════════
+       SCIENCE EXPLAINER BANNER  (always visible)
+  ═══════════════════════════════════════════════════ -->
+  <div class="science-banner">
+    <div class="banner-inner">
+      <span class="banner-label">⚠️ What this actually measures</span>
+      <p>
+        This is <strong>not</strong> a beauty meter. The 2002 study did not show chickens can
+        detect beauty — it showed a general property of nervous systems called
+        <strong>peak shift</strong>: after training to discriminate an average male face from an
+        average female face, animals respond <em>most</em> to faces that
+        <em>exaggerate</em> the trained sex-typical features past the original.
+        Human attractiveness ratings tracked the chickens' peck counts with r²&nbsp;=&nbsp;0.98,
+        suggesting "beauty" is partly a by-product of sex-discrimination circuitry, not a
+        special faculty. The number below is a peck-rate proxy — a science toy, not a verdict.
+        <a href="#about">Full explanation ↓</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       CONSENT / DISCLAIMER BAR
+  ═══════════════════════════════════════════════════ -->
+  <div class="consent-bar">
+    <strong>Before you upload:</strong>
+    This app is intended for adults with photos of consenting subjects only.
+    Do not use photos of minors or anyone who hasn't agreed.
+    <strong>Everything is processed locally in your browser — no image is ever sent to a server.</strong>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       MAIN CONTENT
+  ═══════════════════════════════════════════════════ -->
+  <main>
+
+    <!-- MODEL LOADING STATE -->
+    <div id="loadingState" class="state-box" style="display:none">
+      <div class="loading-chicken" id="loadingChicken">🐔</div>
+      <p id="loadingText">Loading AI models…</p>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progressBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- ERROR STATE -->
+    <div id="errorState" class="state-box" style="display:none">
+      <div class="error-icon">🙈</div>
+      <h3>Bawk! Something went wrong.</h3>
+      <p id="errorMessage"></p>
+      <button class="btn btn-secondary" id="retryBtn">Try again</button>
+    </div>
+
+    <!-- ─────────────────────────────────────────────
+         UPLOAD SECTION  (shown when models are ready)
+    ───────────────────────────────────────────── -->
+    <section class="upload-section" id="uploadSection" style="display:none">
+
+      <!-- Drop Zone -->
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-zone-inner">
+          <div class="drop-icon">📸</div>
+          <p class="drop-title">Drag &amp; drop a photo here</p>
+          <p class="drop-or">— or —</p>
+          <div class="upload-buttons">
+            <label class="btn btn-primary" for="fileInput">Choose file</label>
+            <input type="file" id="fileInput" accept="image/*" hidden />
+            <button class="btn btn-secondary" id="webcamBtn">Use webcam</button>
+          </div>
+          <p class="drop-hint">JPG, PNG, WebP — one face works best</p>
+        </div>
+      </div>
+
+      <!-- Webcam Capture Area (hidden until activated) -->
+      <div id="webcamArea" class="webcam-area" style="display:none">
+        <video id="webcamVideo" autoplay playsinline muted></video>
+        <div class="webcam-controls">
+          <button class="btn btn-primary" id="captureBtn">📸 Snap!</button>
+          <button class="btn btn-secondary" id="closeWebcamBtn">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Hidden canvas used to grab webcam frame -->
+      <canvas id="snapCanvas" style="display:none"></canvas>
+
+    </section>
+
+    <!-- ─────────────────────────────────────────────
+         ANALYSIS STATE  (spinner while processing)
+    ───────────────────────────────────────────── -->
+    <div id="analyzingState" class="state-box" style="display:none">
+      <div class="loading-chicken">🐔</div>
+      <p>Consulting the chicken…</p>
+    </div>
+
+    <!-- ─────────────────────────────────────────────
+         RESULTS SECTION
+    ───────────────────────────────────────────── -->
+    <section id="resultsSection" class="results-section" style="display:none">
+
+      <div class="results-grid">
+
+        <!-- Face preview with landmark overlay -->
+        <div class="card face-card">
+          <h3 class="card-title">Detected face</h3>
+          <div class="face-canvas-wrap">
+            <canvas id="faceCanvas"></canvas>
+          </div>
+          <p class="face-meta" id="faceMeta"></p>
+        </div>
+
+        <!-- Score card -->
+        <div class="card score-card">
+          <h3 class="card-title">Chicken Peck Score™</h3>
+
+          <div class="chicken-stage" id="chickenStage">
+            <div class="chicken-emoji" id="chickenEmoji">🐔</div>
+            <div class="peck-sparks" id="peckSparks"></div>
+          </div>
+
+          <div class="score-display">
+            <div class="score-number" id="scoreNumber">—</div>
+            <div class="score-denom">/ 10 pecks</div>
+          </div>
+
+          <div class="score-bar-wrap">
+            <div class="score-bar" id="scoreBar" style="width:0%"></div>
+          </div>
+
+          <p class="score-tag" id="scoreTag"></p>
+          <p class="score-description" id="scoreDescription"></p>
+
+          <div class="score-disclaimer">
+            This number reflects <strong>sex-typicality / peak-shift response strength</strong>,
+            not worth, attractiveness, or any judgment of your face. It is a measurement of
+            one quirk of how nervous systems generalize.
+          </div>
+        </div>
+      </div>
+
+      <!-- Generalization Gradient Chart -->
+      <div class="card chart-card">
+        <h3 class="card-title">📊 Generalization Gradient</h3>
+        <p class="chart-subtitle">
+          Predicted relative peck frequency across the 7-face male↔female continuum
+          (Ghirlanda et al. 2002, extended symmetrically). Your face is highlighted.
+        </p>
+        <div class="chart-wrap">
+          <canvas id="gradientChart"></canvas>
+        </div>
+        <p class="chart-note">
+          Bars show the theoretical peck-frequency curve under symmetric peak shift.
+          In the original paper, the chicken was trained female→reward, producing a
+          monotonic rise toward the feminine extreme. Our symmetric extension rewards
+          both poles equally, yielding the U-shape above.
+          The red bar marks the closest face-continuum position for the uploaded photo.
+        </p>
+      </div>
+
+      <!-- Try again -->
+      <div class="try-again-row">
+        <button class="btn btn-primary" id="tryAgainBtn">Try another face</button>
+      </div>
+
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════
+         ABOUT / SCIENCE SECTION
+    ═══════════════════════════════════════════════════ -->
+    <section class="about-section" id="about">
+      <h2>About this app &amp; the science</h2>
+
+      <div class="about-grid">
+
+        <div class="about-card">
+          <h4>The study</h4>
+          <p>
+            Ghirlanda, Jansson &amp; Enquist (2002) trained White Leghorn chickens to peck
+            at photographs of average human faces: one male, one female. They then showed
+            the chickens a continuum of seven faces blended from very masculine to very
+            feminine. Chickens pecked <em>most</em> at the most exaggerated feminine face —
+            the one that was <em>more</em> feminine than any real face in the training set.
+          </p>
+        </div>
+
+        <div class="about-card">
+          <h4>Peak shift</h4>
+          <p>
+            This is a well-documented phenomenon: after discrimination training on A vs. B,
+            nervous systems generalise <em>past</em> the rewarded stimulus toward an
+            "exaggerated" version of it. It was first described by Hanson (1959) in pigeons.
+            The "beautiful" face is merely a supernormal stimulus — the same mechanism that
+            makes cartoon heroes have larger jaws and cartoon heroines larger eyes than any
+            human.
+          </p>
+        </div>
+
+        <div class="about-card">
+          <h4>The r² = 0.98 finding</h4>
+          <p>
+            Human raters of attractiveness on the same face set produced rankings that
+            correlated almost perfectly with the chickens' peck counts. The authors
+            concluded that human aesthetic preference for faces may be a by-product of
+            general sex-discrimination machinery, not an evolved "beauty detector."
+          </p>
+        </div>
+
+        <div class="about-card">
+          <h4>Model bias — why this number is extra fake</h4>
+          <p>
+            face-api.js's gender classifier was trained on a limited dataset. It performs
+            worse on people of colour, non-binary-presenting faces, older faces, and faces
+            with heavy makeup or accessories. These biases mean the underlying "gender
+            probability" is unreliable for large swathes of the human population — which is
+            one more reason the peck score is a joke, not a verdict. The Ig Nobel committee
+            agreed; that's why they gave it an award.
+          </p>
+        </div>
+
+        <div class="about-card">
+          <h4>Privacy</h4>
+          <p>
+            Your photo never leaves your device. All inference runs inside your browser
+            using face-api.js (TensorFlow.js backend). No analytics, no storage, no
+            server calls involving your image. You can verify this by running the app
+            offline after the models load.
+          </p>
+        </div>
+
+        <div class="about-card">
+          <h4>Citation</h4>
+          <p>
+            Ghirlanda, S., Jansson, L., &amp; Enquist, M. (2002).
+            Chickens prefer beautiful humans.
+            <em>Proceedings of the Royal Society B: Biological Sciences, 269</em>(1501), 1727–1730.
+            <a href="https://doi.org/10.1098/rspb.2002.2111" target="_blank" rel="noopener">
+              doi:10.1098/rspb.2002.2111
+            </a>
+          </p>
+          <p>
+            Ig Nobel Prize in Biology, 2003.
+            <a href="https://improbable.com/ig/winners/#ig2003" target="_blank" rel="noopener">
+              improbable.com
+            </a>
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>
+      A science toy. Not a judgment of anything or anyone.
+      Built with <a href="https://github.com/justadudewhohacks/face-api.js" target="_blank" rel="noopener">face-api.js</a>
+      and <a href="https://www.chartjs.org/" target="_blank" rel="noopener">Chart.js</a>.
+      All processing is local. No image data leaves your browser.
+    </p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

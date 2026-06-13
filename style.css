@@ -1,0 +1,454 @@
+/* ============================================================
+   Chicken Beauty Judge — Stylesheet
+   Warm, chicken-themed palette. Responsive, no framework.
+   ============================================================ */
+
+/* ── Reset & base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --yolk:        #F5C842;
+  --comb:        #D94F2B;
+  --feather:     #E8731A;
+  --feather-lt:  #FAD6B0;
+  --beak:        #F0A500;
+  --barn:        #3B1F0E;
+  --straw:       #FFFBF0;
+  --straw-mid:   #FFF3D4;
+  --straw-dark:  #F5E8C0;
+  --gray-lt:     #F4F4F4;
+  --gray:        #888;
+  --text:        #2C1810;
+  --text-mid:    #5A3820;
+  --link:        #B84A10;
+  --radius:      12px;
+  --shadow:      0 2px 12px rgba(0,0,0,0.10);
+  --shadow-lg:   0 4px 28px rgba(0,0,0,0.14);
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--straw);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+a { color: var(--link); text-decoration: underline; }
+a:hover { opacity: 0.8; }
+
+/* ── Header ── */
+header {
+  background: linear-gradient(135deg, var(--comb) 0%, var(--feather) 100%);
+  color: white;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.header-inner {
+  max-width: 700px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.header-chicken { font-size: 4rem; animation: wobble 2s ease-in-out infinite; }
+
+@keyframes wobble {
+  0%, 100% { transform: rotate(-5deg); }
+  50%       { transform: rotate(5deg); }
+}
+
+header h1 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-bottom: 0.25rem;
+}
+
+.header-sub  { font-size: 0.95rem; opacity: 0.9; }
+.header-citation { font-size: 0.82rem; opacity: 0.8; margin-top: 0.3rem; }
+.header-citation a { color: rgba(255,255,255,0.9); }
+
+/* ── Science banner ── */
+.science-banner {
+  background: #FFF8E1;
+  border-bottom: 3px solid var(--yolk);
+  padding: 1rem 1.5rem;
+}
+.banner-inner { max-width: 860px; margin: 0 auto; }
+.banner-label { display: inline-block; font-weight: 700; margin-bottom: 0.4rem; font-size: 0.9rem; }
+.banner-inner p { font-size: 0.92rem; color: var(--text-mid); }
+
+/* ── Consent bar ── */
+.consent-bar {
+  background: var(--straw-dark);
+  border-bottom: 1px solid #D4C09A;
+  padding: 0.6rem 1.5rem;
+  font-size: 0.82rem;
+  color: var(--text-mid);
+  text-align: center;
+}
+
+/* ── Main layout ── */
+main {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+/* ── State boxes (loading / error / analysing) ── */
+.state-box {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.loading-chicken,
+.error-icon {
+  font-size: 4rem;
+  animation: peck-anim 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes peck-anim {
+  from { transform: translateY(0) rotate(-8deg); }
+  to   { transform: translateY(-18px) rotate(8deg); }
+}
+
+.progress-bar-wrap {
+  width: 260px;
+  height: 8px;
+  background: var(--straw-dark);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--feather), var(--yolk));
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+/* ── Upload section ── */
+.upload-section { margin-top: 1rem; }
+
+.drop-zone {
+  border: 3px dashed var(--feather);
+  border-radius: var(--radius);
+  background: white;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+  padding: 0;
+}
+.drop-zone:hover,
+.drop-zone.drag-over {
+  background: var(--feather-lt);
+  border-color: var(--comb);
+}
+.drop-zone-inner {
+  padding: 3rem 2rem;
+  text-align: center;
+  pointer-events: none;
+}
+.drop-icon  { font-size: 3rem; margin-bottom: 0.5rem; }
+.drop-title { font-size: 1.1rem; font-weight: 600; color: var(--text-mid); }
+.drop-or    { color: var(--gray); margin: 0.5rem 0; font-size: 0.9rem; }
+.drop-hint  { font-size: 0.8rem; color: var(--gray); margin-top: 0.75rem; }
+
+.upload-buttons {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  pointer-events: all;
+}
+
+/* ── Buttons ── */
+.btn {
+  display: inline-block;
+  padding: 0.55rem 1.3rem;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: opacity 0.2s, transform 0.1s;
+  text-decoration: none;
+  line-height: 1.4;
+}
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--feather);
+  color: white;
+  border-color: var(--feather);
+}
+.btn-primary:hover  { background: var(--comb); border-color: var(--comb); color: white; }
+
+.btn-secondary {
+  background: white;
+  color: var(--feather);
+  border-color: var(--feather);
+}
+.btn-secondary:hover { background: var(--feather-lt); }
+
+/* ── Webcam area ── */
+.webcam-area {
+  margin-top: 1.5rem;
+  text-align: center;
+}
+.webcam-area video {
+  max-width: 100%;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transform: scaleX(-1);
+}
+.webcam-controls {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+/* ── Results section ── */
+.results-section { margin-top: 1.5rem; }
+
+.results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+@media (max-width: 640px) {
+  .results-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Cards ── */
+.card {
+  background: white;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+}
+.card-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-mid);
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ── Face card ── */
+.face-canvas-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 180px;
+  background: var(--gray-lt);
+  border-radius: 8px;
+  overflow: hidden;
+}
+#faceCanvas {
+  max-width: 100%;
+  max-height: 340px;
+  display: block;
+}
+.face-meta {
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--gray);
+  text-align: center;
+}
+
+/* ── Score card ── */
+.score-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.75rem;
+}
+
+/* Chicken animation stage */
+.chicken-stage {
+  position: relative;
+  width: 100%;
+  height: 90px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.chicken-emoji {
+  font-size: 3.8rem;
+  display: block;
+  transform-origin: bottom center;
+}
+
+.chicken-emoji.is-pecking {
+  animation: chicken-peck var(--peck-speed, 0.9s) ease-in-out infinite;
+}
+
+@keyframes chicken-peck {
+  0%   { transform: rotate(-12deg) translateY(0); }
+  30%  { transform: rotate(14deg) translateY(-16px); }
+  50%  { transform: rotate(14deg) translateY(-16px); }
+  70%  { transform: rotate(-8deg) translateY(0); }
+  100% { transform: rotate(-12deg) translateY(0); }
+}
+
+/* Flying peck sparks */
+.peck-spark {
+  position: absolute;
+  font-size: 1rem;
+  pointer-events: none;
+  animation: spark-fly 0.6s ease-out forwards;
+}
+@keyframes spark-fly {
+  from { opacity: 1; transform: translate(0,0) scale(1); }
+  to   { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
+}
+
+/* Score number */
+.score-display {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+}
+.score-number {
+  font-size: 3.5rem;
+  font-weight: 900;
+  color: var(--comb);
+  line-height: 1;
+  min-width: 2.5ch;
+  text-align: right;
+}
+.score-denom {
+  font-size: 1rem;
+  color: var(--gray);
+}
+
+/* Score bar */
+.score-bar-wrap {
+  width: 100%;
+  height: 10px;
+  background: var(--straw-dark);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.score-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--yolk), var(--feather), var(--comb));
+  border-radius: 5px;
+  transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.score-tag {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--feather);
+}
+
+.score-description {
+  font-size: 0.88rem;
+  color: var(--text-mid);
+  line-height: 1.55;
+}
+
+.score-disclaimer {
+  margin-top: auto;
+  font-size: 0.78rem;
+  color: var(--gray);
+  background: var(--gray-lt);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* ── Chart card ── */
+.chart-card {
+  margin-bottom: 1.25rem;
+}
+.chart-subtitle {
+  font-size: 0.87rem;
+  color: var(--text-mid);
+  margin-bottom: 1rem;
+}
+.chart-wrap {
+  position: relative;
+  height: 280px;
+}
+.chart-note {
+  margin-top: 0.85rem;
+  font-size: 0.8rem;
+  color: var(--gray);
+  line-height: 1.5;
+}
+
+/* ── Try again row ── */
+.try-again-row {
+  text-align: center;
+  margin-top: 1rem;
+}
+
+/* ── About section ── */
+.about-section {
+  margin-top: 4rem;
+  border-top: 2px solid var(--straw-dark);
+  padding-top: 2rem;
+}
+.about-section h2 {
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--barn);
+}
+.about-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+.about-card {
+  background: white;
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.about-card h4 {
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--feather);
+  margin-bottom: 0.6rem;
+}
+.about-card p {
+  font-size: 0.87rem;
+  color: var(--text-mid);
+  line-height: 1.6;
+  margin-bottom: 0.5rem;
+}
+
+/* ── Footer ── */
+footer {
+  background: var(--barn);
+  color: rgba(255,255,255,0.65);
+  text-align: center;
+  padding: 1.25rem;
+  font-size: 0.82rem;
+}
+footer a { color: rgba(255,255,255,0.85); }
+
+/* ── Peck speed helper classes (set by JS) ── */
+.peck-fast  { --peck-speed: 0.28s; }
+.peck-med   { --peck-speed: 0.55s; }
+.peck-slow  { --peck-speed: 1.0s;  }
